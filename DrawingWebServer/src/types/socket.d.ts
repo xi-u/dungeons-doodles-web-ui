@@ -15,3 +15,7 @@ export type JoinSessionPayload = {
 export type DrawingSubmitPayload = {
   png: string;
 };
+
+export type AnswerSubmitPayload = {
+  text: string;
+};
