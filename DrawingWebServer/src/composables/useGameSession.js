@@ -16,7 +16,7 @@ export function useGameSession() {
     // sessionStorage, not localStorage: every tab stays its own player, which keeps testing with tabs working
     const savedPlayerKey = `player:${sessionId}`;
 
-    // Which screen to show: connecting, join, waiting, drawing, voting, result, sketchpad or error
+    // Which screen to show: connecting, join, waiting, drawing, writing, voting, result, sketchpad or error
     const screen = ref("connecting");
     const connected = ref(false);
     const statusText = ref("Connecting…");
@@ -33,9 +33,18 @@ export function useGameSession() {
     const playerName = ref("");
     // The base64 of the drawing this phone sent. The host sends the exact same text back in vote:open
     const ownDrawing = ref(null);
-    const ownSlot = computed(() => (ownDrawing.value ? images.value.indexOf(ownDrawing.value) : -1));
+    // The text this phone typed. The host sends the exact same text back as a vote option
+    const ownAnswer = ref(null);
+    const ownSlot = computed(() => {
+        if (ownDrawing.value) return images.value.indexOf(ownDrawing.value);
+        if (ownAnswer.value) return options.value.indexOf(ownAnswer.value);
+        return -1;
+    });
 
     let countdown = null;
+    // The last vote ended, so the next vote:open belongs to a new round
+    let voteOver = false;
+    let sendingAnswer = false;
 
     const socket = io({ transports: ["websocket", "polling"] });
 
@@ -156,7 +165,31 @@ export function useGameSession() {
         statusText.value = "Your drawing is in!";
     });
 
+    socket.on("answer:open", ({ seconds }) => {
+        ownAnswer.value = null;
+        voteOver = false;
+        startCountdown(seconds);
+        show("writing", "Type your answer!");
+    });
+
+    socket.on("answer:result", ({ accepted }) => {
+        if (!accepted) {
+            statusText.value = "Your answer didn't count";
+            return;
+        }
+
+        // After a refresh the server repeats this, so a player who already answered doesn't get an empty box again
+        if (screen.value === "writing") {
+            return show("waiting", "Your answer is in!");
+        }
+
+        statusText.value = "Your answer is in!";
+    });
+
     socket.on("vote:open", data => {
+        // A Choice or Direction vote after a finished round: an old typed answer like "Left" must not grey out that option
+        if (voteOver) ownAnswer.value = null;
+        voteOver = false;
         options.value = data.options;
         images.value = data.images ?? [];
         picked.value = -1;
@@ -179,6 +212,7 @@ export function useGameSession() {
 
     socket.on("vote:winner", ({ slot }) => {
         winner.value = slot;
+        voteOver = true;
         show("result", "");
     });
 
@@ -226,6 +260,32 @@ export function useGameSession() {
         });
     }
 
+    function submitAnswer(text) {
+        // A double tap would send twice; the host rejects the second and the phone would say "didn't count"
+        if (sendingAnswer) return;
+
+        sendingAnswer = true;
+        statusText.value = "Sending…";
+        socket.emit("answer:submit", { text }, result => {
+            sendingAnswer = false;
+            if (!result.ok) {
+                statusText.value = "";
+                alertText.value = result.error;
+                return;
+            }
+
+            // The round already moved on: nothing to wait for
+            if (screen.value !== "writing") {
+                statusText.value = "Sent";
+                return;
+            }
+
+            // The server sends back the cleaned text, which is exactly what the host shows as the vote option
+            ownAnswer.value = result.text;
+            show("waiting", "Sent! Waiting for the others");
+        });
+    }
+
     function vote(slot) {
         if (picked.value === slot) {
             return;
@@ -267,6 +327,7 @@ export function useGameSession() {
 
     return {
         screen, connected, statusText, secondsLeft, options, images, picked, winner, ownSlot, alertText,
-        customizationCatalog, customizationSending, playerName, join, submitCustomization, submitDrawing, vote, dismissAlert,
+        customizationCatalog, customizationSending, playerName, join, submitCustomization, submitDrawing, submitAnswer, vote,
+        dismissAlert,
     };
 }

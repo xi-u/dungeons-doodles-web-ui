@@ -67,6 +67,31 @@ function startPhone(name) {
         log(`drawing ${accepted ? "COUNTED" : "REJECTED"} (${Math.round(performance.now() - sentAt)} ms round trip)`);
     });
 
+    const answer = text => {
+        sentAt = performance.now();
+        socket.emit("answer:submit", { text }, ack => {
+            if (!ack?.ok) log("answer:submit failed:", ack?.error);
+            else log(`answer sent as "${ack.text}"`);
+        });
+    };
+
+    socket.on("answer:open", ({ seconds }) => {
+        log(`answer round open (${seconds} s) -> typing an answer`);
+        // Extra spaces on purpose: the server sends the cleaned text back
+        answer(`  ${name}   bribes the troll  `);
+
+        // Try to break the rules: a second answer, an empty one and one that's too long
+        if (cheat) {
+            answer("a second answer");
+            answer("   ");
+            answer("x".repeat(61));
+        }
+    });
+
+    socket.on("answer:result", ({ accepted }) => {
+        log(`answer ${accepted ? "COUNTED" : "REJECTED"} (${Math.round(performance.now() - sentAt)} ms round trip)`);
+    });
+
     socket.on("vote:open", ({ options, images = [] }) => {
         const slot = Math.floor(Math.random() * options.length);
         const drawings = images.filter(Boolean).length;

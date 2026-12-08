@@ -3,6 +3,7 @@ import StatusIndicator from "../components/StatusIndicator.vue";
 import { useGameSession } from "../composables/useGameSession";
 import JoinForm from "../components/JoinForm.vue";
 import DrawingView from "./DrawingView.vue";
+import AnswerView from "../components/AnswerView.vue";
 import VoteList from "../components/VoteList.vue";
 import MessageDialog from "../components/MessageDialog.vue";
 import CharacterCustomization from "../components/CharacterCustomization.vue";
@@ -25,6 +26,7 @@ const {
   join,
   submitCustomization,
   submitDrawing,
+  submitAnswer,
   vote,
   dismissAlert,
 } = useGameSession();
@@ -44,6 +46,7 @@ const {
         v-if="screen === 'drawing' || screen === 'sketchpad'"
         :seconds-left="screen === 'drawing' ? secondsLeft : null"
         @submit="submitDrawing"/>
+    <AnswerView v-if="screen === 'writing'" :seconds-left="secondsLeft" @submit="submitAnswer"/>
     <VoteList
         v-if="screen === 'voting'"
         :options="options"
