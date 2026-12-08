@@ -33,7 +33,7 @@ export function useGameSession() {
     const playerName = ref("");
     // The base64 of the drawing this phone sent. The host sends the exact same text back in vote:open
     const ownDrawing = ref(null);
-    // The text this phone typed (A/B variant B). The host sends the exact same text back as a vote option
+    // The text this phone typed. The host sends the exact same text back as a vote option
     const ownAnswer = ref(null);
     const ownSlot = computed(() => {
         if (ownDrawing.value) return images.value.indexOf(ownDrawing.value);

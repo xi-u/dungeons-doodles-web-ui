@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from "vue";
 
-// The typing screen (A/B variant B). Like DrawingView it doesn't talk to the server: it hands the answer up to GameView.
+// The typing screen. Like DrawingView it doesn't talk to the server: it hands the answer up to GameView.
 // The server and the host check the length again; maxlength only helps the player
 const props = defineProps({
   secondsLeft: { type: Number, default: 0 },

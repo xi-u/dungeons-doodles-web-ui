@@ -335,7 +335,7 @@ export function registerSocketHandlers(io, sessionStore) {
             ack({ ok: true });
         });
 
-        // A player typed their answer (A/B variant B); like a vote, the server adds who it is
+        // A player typed their answer; like a vote, the server adds who it is
         socket.on("answer:submit", (data, ack = () => {}) => {
             const session = phoneSessionOf(socket);
             if (!session || !socket.data.playerId) {
