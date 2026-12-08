@@ -19,3 +19,5 @@ export const DIST_DIR = path.join(ROOT_DIR, "dist");
 export const PUBLIC_DIR = path.join(ROOT_DIR, "public");
 export const MAX_PHONES_PER_SESSION = Number(process.env.MAX_PHONES_PER_SESSION ?? 8);
 export const MAX_NAME_LENGTH = 20;
+// Same as SituationProposal.MaxChoiceLength in Unity: a typed answer fits on two lines of a vote button
+export const MAX_ANSWER_LENGTH = 60;

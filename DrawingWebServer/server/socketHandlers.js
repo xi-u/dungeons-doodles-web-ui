@@ -1,4 +1,4 @@
-import { DRAWING_SIZE, MAX_NAME_LENGTH, MAX_PHONES_PER_SESSION, PUBLIC_BASE_URL } from "./config.js";
+import { DRAWING_SIZE, MAX_ANSWER_LENGTH, MAX_NAME_LENGTH, MAX_PHONES_PER_SESSION, PUBLIC_BASE_URL } from "./config.js";
 import { hash, playerId as newPlayerId, timingSafeEqual, token } from "./sessionStore.js";
 
 // Socket.IO room that holds every phone that joined a session as a player
@@ -22,10 +22,10 @@ export function registerSocketHandlers(io, sessionStore) {
     };
 
     // Sends a phone that comes back the round everyone else is in, and then its own part in it (drew, voted).
-    // A drawing round gets only the time that's left
+    // A drawing or writing round gets only the time that's left
     const replayTo = (socket, session, player) => {
         for (const { event, data, endsAt } of [...session.replay, ...player.replay]) {
-            if (event === "drawing:open") {
+            if (endsAt) {
                 socket.emit(event, { seconds: Math.max(0, Math.round((endsAt - Date.now()) / 1000)) });
             } else if (event === "vote:open") {
                 socket.emit(event, {
@@ -42,6 +42,38 @@ export function registerSocketHandlers(io, sessionStore) {
     const forgetPlayerReplays = session => {
         for (const player of session.players.values()) {
             player.replay = [];
+        }
+    };
+
+    // The host started a drawing or writing round: tell every player how long they have
+    const openRound = (socket, event, data) => {
+        const session = gameSessionOf(socket);
+        if (!session) {
+            return;
+        }
+
+        const seconds = Number(data?.seconds) || 0;
+        // A phone that comes back during this round gets only the time that's left
+        session.replay = [{ event, endsAt: Date.now() + seconds * 1000 }];
+        forgetPlayerReplays(session);
+        io.to(playersRoom(socket.data.gameSessionId)).emit(event, { seconds });
+    };
+
+    // The host says whether one player's drawing or answer counted; tell only that phone
+    const sendResult = (socket, event, data) => {
+        const player = gameSessionOf(socket)?.players.get(data?.playerId);
+        if (!player) {
+            return;
+        }
+
+        const message = { accepted: data.accepted === true };
+        // Remembered, so after a refresh this player sees "it's in" instead of an empty canvas or text box
+        if (message.accepted) {
+            player.replay = [{ event, data: message }];
+        }
+
+        if (player.socketId) {
+            io.to(player.socketId).emit(event, message);
         }
     };
 
@@ -303,6 +335,23 @@ export function registerSocketHandlers(io, sessionStore) {
             ack({ ok: true });
         });
 
+        // A player typed their answer (A/B variant B); like a vote, the server adds who it is
+        socket.on("answer:submit", (data, ack = () => {}) => {
+            const session = phoneSessionOf(socket);
+            if (!session || !socket.data.playerId) {
+                return ack({ ok: false, error: "Join as a player first" });
+            }
+
+            // Cleaned like Unity's VoteManager.CleanAnswer. The phone gets this text back, to find its own answer in the vote
+            const text = typeof data?.text === "string" ? data.text.replace(/\s+/g, " ").trim() : "";
+            if (text.length === 0 || text.length > MAX_ANSWER_LENGTH) {
+                return ack({ ok: false, error: `Your answer must be 1-${MAX_ANSWER_LENGTH} characters` });
+            }
+
+            io.to(session.gameSocketId).emit("answer:submitted", { playerId: socket.data.playerId, text });
+            ack({ ok: true, text });
+        });
+
         // The host opens a vote; tell every player of this session
         socket.on("vote:open", data => {
             const session = gameSessionOf(socket);
@@ -369,37 +418,11 @@ export function registerSocketHandlers(io, sessionStore) {
             session.slotsLeft = data.slotsLeft;
         });
 
-        // The host started a drawing round, tell every player how long they have
-        socket.on("drawing:open", data => {
-            const session = gameSessionOf(socket);
-            if (!session) {
-                return;
-            }
-
-            const seconds = Number(data?.seconds) || 0;
-            // A phone that comes back during this round gets only the time that's left
-            session.replay = [{ event: "drawing:open", endsAt: Date.now() + seconds * 1000 }];
-            forgetPlayerReplays(session);
-            io.to(playersRoom(socket.data.gameSessionId)).emit("drawing:open", { seconds });
-        });
-
-        // The host says whether one player's drawing counted; tell only that phone
-        socket.on("drawing:result", data => {
-            const player = gameSessionOf(socket)?.players.get(data?.playerId);
-            if (!player) {
-                return;
-            }
-
-            const message = { accepted: data.accepted === true };
-            // Remembered, so after a refresh this player sees "your drawing is in" instead of an empty canvas
-            if (message.accepted) {
-                player.replay = [{ event: "drawing:result", data: message }];
-            }
-
-            if (player.socketId) {
-                io.to(player.socketId).emit("drawing:result", message);
-            }
-        });
+        // The host started a round, or says whether one player's drawing or typed answer counted
+        socket.on("drawing:open", data => openRound(socket, "drawing:open", data));
+        socket.on("answer:open", data => openRound(socket, "answer:open", data));
+        socket.on("drawing:result", data => sendResult(socket, "drawing:result", data));
+        socket.on("answer:result", data => sendResult(socket, "answer:result", data));
 
         // Clean up when a game or a phone disconnects
         socket.on("disconnect", () => {
