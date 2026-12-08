@@ -42,6 +42,9 @@ export function useGameSession() {
     });
 
     let countdown = null;
+    // The last vote ended, so the next vote:open belongs to a new round
+    let voteOver = false;
+    let sendingAnswer = false;
 
     const socket = io({ transports: ["websocket", "polling"] });
 
@@ -164,6 +167,7 @@ export function useGameSession() {
 
     socket.on("answer:open", ({ seconds }) => {
         ownAnswer.value = null;
+        voteOver = false;
         startCountdown(seconds);
         show("writing", "Type your answer!");
     });
@@ -183,6 +187,9 @@ export function useGameSession() {
     });
 
     socket.on("vote:open", data => {
+        // A Choice or Direction vote after a finished round: an old typed answer like "Left" must not grey out that option
+        if (voteOver) ownAnswer.value = null;
+        voteOver = false;
         options.value = data.options;
         images.value = data.images ?? [];
         picked.value = -1;
@@ -205,6 +212,7 @@ export function useGameSession() {
 
     socket.on("vote:winner", ({ slot }) => {
         winner.value = slot;
+        voteOver = true;
         show("result", "");
     });
 
@@ -253,8 +261,13 @@ export function useGameSession() {
     }
 
     function submitAnswer(text) {
+        // A double tap would send twice; the host rejects the second and the phone would say "didn't count"
+        if (sendingAnswer) return;
+
+        sendingAnswer = true;
         statusText.value = "Sending…";
         socket.emit("answer:submit", { text }, result => {
+            sendingAnswer = false;
             if (!result.ok) {
                 statusText.value = "";
                 alertText.value = result.error;
