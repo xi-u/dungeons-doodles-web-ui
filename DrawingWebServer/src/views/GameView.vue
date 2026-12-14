@@ -100,7 +100,6 @@ const {
 }
 .game:has(.customization) {
   justify-content: flex-start;
-  overflow-y: auto;
 }
 .game:has(.customization) :deep(.status-indicator) {
   position: static;

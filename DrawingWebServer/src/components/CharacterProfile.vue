@@ -9,9 +9,7 @@ defineProps({
   pronouns: {type: String, default: ""},
   portrait: {type: String, default: ""},
   stats: {type: Array, required: true},
-  portraitError: {type: String, default: ""},
-  sending: {type: Boolean, default: false},
-  connected: {type: Boolean, default: false},
+  missing: {type: Array, default: () => []},
 });
 </script>
 
@@ -39,10 +37,7 @@ defineProps({
       </div>
     </dl>
     <p v-if="stats.length === 0" class="stats-unavailable">Stats unavailable. Update the Unity client.</p>
-    <p v-if="portraitError" class="portrait-error" role="alert">{{ portraitError }}</p>
-    <button class="btn btn--primary" type="submit" :disabled="sending || !connected">
-      {{ sending ? "SAVING..." : "SAVE AND READY" }}
-    </button>
+    <p v-if="missing.length" class="portrait-error" role="status">Still to choose: {{ missing.join(", ") }}</p>
   </aside>
 </template>
 
@@ -143,9 +138,6 @@ dd {
   font-size: 1.1rem;
 }
 
-.profile .btn {
-  margin-top: 24px;
-}
 
 @media (max-width: 650px) {
   .profile {

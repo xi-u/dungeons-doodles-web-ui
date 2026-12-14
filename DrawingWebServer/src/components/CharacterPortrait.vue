@@ -59,20 +59,13 @@ defineExpose({submitDrawing});
 }
 
 .portrait-section :deep(#canvas) {
-  width: min(80vw, 380px);
-  height: min(80vw, 380px);
+  width: clamp(140px, calc(100dvh - 400px), min(80vw, 380px));
+  height: clamp(140px, calc(100dvh - 400px), min(80vw, 380px));
 }
 
 @media (max-width: 650px) {
   .portrait-section h2 {
     font-size: 1.35rem;
-  }
-}
-
-@media (min-width: 900px) and (max-width: 1224px) {
-  .portrait-section :deep(#canvas) {
-    width: min(70vw, 580px);
-    height: min(70vw, 580px);
   }
 }
 </style>

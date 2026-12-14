@@ -20,7 +20,7 @@ defineEmits(["update:modelValue"]);
       <label v-for="option in options" :key="option.name" class="option"
              :class="{ selected: modelValue === option.name, dimmed: modelValue && modelValue !== option.name }">
         <input type="radio" :name="name" :value="option.name" :checked="modelValue === option.name"
-               required @change="$emit('update:modelValue', option.name)"/>
+               @change="$emit('update:modelValue', option.name)"/>
         <span class="option-name">{{ option.name }}</span>
         <span class="option-image">
           <img v-if="option.icon" :src="option.icon" alt=""/>
@@ -46,7 +46,7 @@ defineEmits(["update:modelValue"]);
 fieldset {
   min-width: 0;
   border: 0;
-  margin: 0 0 22px;
+  margin: 0;
   padding: 0;
 }
 
@@ -74,11 +74,9 @@ legend {
 
 .options {
   display: grid;
-  grid-auto-columns: minmax(112px, 1fr);
-  grid-auto-flow: column;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 8px;
-  overflow-x: auto;
-  padding: 3px 5px 10px;
+  padding: 3px 5px 6px;
 }
 
 .option {
@@ -107,6 +105,9 @@ legend {
 .option-image {
   display: grid;
   place-items: center;
+  width: 100%;
+  max-width: max(80px, 17dvh);
+  margin: 0 auto;
   aspect-ratio: 1;
   border: 6px solid transparent;
   border-image: url("../assets/img/border.png") 60 stretch;
@@ -133,7 +134,7 @@ legend {
 
 .option-stats {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 2px 4px;
   color: #E2D6BC;
