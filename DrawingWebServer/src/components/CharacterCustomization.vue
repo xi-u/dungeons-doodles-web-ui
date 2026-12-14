@@ -59,7 +59,7 @@ async function submitPortrait(png) {
 
 <template>
   <form class="customization" @submit.prevent="portraitComponent?.submitDrawing()">
-    <div class="book gradient-panel">
+    <div class="book panel panel--gradient">
       <button class="info-button" type="button" aria-label="About character stats"
               @click="showStatsInfo = true">?</button>
       <CharacterClass v-model="className" :options="catalog.classes"/>

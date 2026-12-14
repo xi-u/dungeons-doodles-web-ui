@@ -16,7 +16,7 @@ defineProps({
 </script>
 
 <template>
-  <aside class="profile gradient-panel" aria-label="Your character">
+  <aside class="profile panel panel--gradient" aria-label="Your character">
     <h2>{{ playerName || "Your character" }}</h2>
     <div class="profile-top">
       <div class="profile-portrait">
@@ -40,7 +40,7 @@ defineProps({
     </dl>
     <p v-if="stats.length === 0" class="stats-unavailable">Stats unavailable. Update the Unity client.</p>
     <p v-if="portraitError" class="portrait-error" role="alert">{{ portraitError }}</p>
-    <button class="game-button" type="submit" :disabled="sending || !connected">
+    <button class="btn btn--primary" type="submit" :disabled="sending || !connected">
       {{ sending ? "SAVING..." : "SAVE AND READY" }}
     </button>
   </aside>
@@ -143,7 +143,7 @@ dd {
   font-size: 1.1rem;
 }
 
-.profile .game-button {
+.profile .btn {
   margin-top: 24px;
 }
 

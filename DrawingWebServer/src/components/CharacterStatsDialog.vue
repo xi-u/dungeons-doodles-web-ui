@@ -19,7 +19,7 @@ const statDescriptions = {
 
 <template>
   <div class="dialog-backdrop" role="presentation" @click.self="emit('close')">
-    <section class="stats-dialog gradient-panel" role="dialog" aria-modal="true"
+    <section class="stats-dialog panel panel--gradient" role="dialog" aria-modal="true"
              aria-labelledby="stats-dialog-title" @keydown.esc.stop.prevent="emit('close')">
       <button class="close-button" type="button" aria-label="Close character stats information"
               autofocus @click="emit('close')">×</button>

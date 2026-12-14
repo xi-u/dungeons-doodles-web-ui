@@ -17,11 +17,11 @@ function submit() {
 <template>
   <img class="logo" :src="logo" alt="Dungeons & Doodles" />
 
-  <form class="paper-panel" @submit.prevent="submit">
-    <h2>Join the adventure</h2>
-    <p><label for="player-name">What's your name?</label></p>
-    <input id="player-name" v-model="name" maxlength="12" autocomplete="nickname" required />
-    <button class="game-button" type="submit">JOIN</button>
+  <form class="panel panel--parchment" @submit.prevent="submit">
+    <h2 class="panel__title text-heading">Join the adventure</h2>
+    <p class="text-body"><label for="player-name">What's your name?</label></p>
+    <input id="player-name" class="input" v-model="name" maxlength="12" autocomplete="nickname" required />
+    <button class="btn btn--primary" type="submit">JOIN</button>
   </form>
 </template>
 
@@ -30,14 +30,4 @@ function submit() {
   width: min(70vw, 280px);
 }
 
-input {
-  width: 100%;
-  margin: 12px 0 18px;
-  padding: 12px;
-  font: 1.3rem "InkFree";
-  color: #3b2113;
-  background: #f3e3c3;
-  border: 2px solid #8b5a2b;
-  border-radius: 8px;
-}
 </style>
