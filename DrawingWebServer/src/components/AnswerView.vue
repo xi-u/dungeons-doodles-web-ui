@@ -30,34 +30,27 @@ watch(() => props.secondsLeft, seconds => {
 </script>
 
 <template>
-  <form class="paper-panel" @submit.prevent="submit">
-    <h2><label for="answer">{{ headerText }}</label></h2>
-    <p>Look at the big screen and type your idea</p>
+  <form class="panel panel--parchment" @submit.prevent="submit">
+    <h2 class="panel__title text-heading"><label for="answer">{{ headerText }}</label></h2>
+    <p class="text-body">Look at the big screen and type your idea</p>
     <!-- Enter sends: an answer is one line, the box only wraps it -->
     <textarea
         id="answer"
+        class="input"
         v-model="text"
         :maxlength="MAX_LENGTH"
         rows="3"
         required
         autocomplete="off"
         @keydown.enter.prevent="submit"/>
-    <p class="counter">{{ text.length }} / {{ MAX_LENGTH }}</p>
-    <button class="game-button" type="submit">SEND TO GAME</button>
+    <p class="counter text-body">{{ text.length }} / {{ MAX_LENGTH }}</p>
+    <button class="btn btn--primary" type="submit">SEND TO GAME</button>
   </form>
 </template>
 
 <style scoped>
-/* Same look as the name field in JoinForm */
 textarea {
-  width: 100%;
   margin: 12px 0 4px;
-  padding: 12px;
-  font: 1.3rem "InkFree";
-  color: #3b2113;
-  background: #f3e3c3;
-  border: 2px solid #8b5a2b;
-  border-radius: 8px;
   resize: none;
 }
 
