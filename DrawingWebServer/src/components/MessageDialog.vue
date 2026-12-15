@@ -9,30 +9,19 @@ const emit = defineEmits(["close"]);
 </script>
 
 <template>
-  <div class="dialog-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="message-dialog-title"
+  <div class="backdrop" role="alertdialog" aria-modal="true" aria-labelledby="message-dialog-title"
        aria-describedby="message-dialog-text">
-    <div class="paper-panel">
-      <h2 id="message-dialog-title">Oops</h2>
-      <p id="message-dialog-text">{{ props.message }}</p>
-      <button type="button" class="game-button" autofocus @click="emit('close')">OK</button>
+    <div class="panel panel--parchment">
+      <h2 id="message-dialog-title" class="panel__title text-heading">Oops</h2>
+      <p id="message-dialog-text" class="text-body">{{ props.message }}</p>
+      <button type="button" class="btn btn--primary" autofocus @click="emit('close')">OK</button>
     </div>
   </div>
 </template>
 
 <style scoped>
-.dialog-backdrop {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.5);
-  z-index: 20;
-}
-
-.paper-panel p {
+.panel p {
   margin: 0 0 18px;
-  font-size: 1.1rem;
   line-height: 1.5;
 }
 </style>

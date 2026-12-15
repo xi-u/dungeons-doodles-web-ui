@@ -9,17 +9,17 @@ const props = defineProps({
 const emit = defineEmits(["close"]);
 
 const statDescriptions = {
-  Strength: "Improves physical choices such as fighting, breaking, pushing, lifting and throwing.",
-  Agility: "Adds a chance to completely avoid incoming damage. Each point adds 2%, up to a maximum of 60%.",
-  Vitality: "Adds maximum HP and reduces incoming damage. Each point reduces damage by 1%, up to a maximum of 50%.",
-  Spirit: "A random party member's Spirit influences how hopeful or dangerous encounters are.",
+  Strength: "Helps when you fight, push, lift or break things.",
+  Agility: "Helps with sneaking, jumping and dodging damage.",
+  Vitality: "More max health and better at enduring hard times.",
+  Spirit: "Helps charm and inspire. Brings luck to every roll and influences story directions.",
   Intelligence: "Improves choices that rely on knowledge, memory, and problem-solving.",
 };
 </script>
 
 <template>
   <div class="dialog-backdrop" role="presentation" @click.self="emit('close')">
-    <section class="stats-dialog gradient-panel" role="dialog" aria-modal="true"
+    <section class="stats-dialog panel panel--gradient" role="dialog" aria-modal="true"
              aria-labelledby="stats-dialog-title" @keydown.esc.stop.prevent="emit('close')">
       <button class="close-button" type="button" aria-label="Close character stats information"
               autofocus @click="emit('close')">×</button>

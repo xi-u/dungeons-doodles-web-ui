@@ -55,25 +55,25 @@ const {
         :own-slot="ownSlot"
         :seconds-left="secondsLeft"
         @vote="vote"/>
-    <section v-if="screen === 'result'" class="paper-panel">
-      <h2>The winner!</h2>
+    <section v-if="screen === 'result'" class="panel panel--parchment">
+      <h2 class="panel__title text-heading">The winner!</h2>
       <img
           v-if="images[winner]"
           class="winner-drawing"
           :src="`data:image/png;base64,${images[winner]}`"
           :alt="options[winner]"/>
-      <p>{{ options[winner] }}</p>
-      <p v-if="winner === ownSlot">That's yours!</p>
+      <p class="text-body">{{ options[winner] }}</p>
+      <p v-if="winner === ownSlot" class="text-body">That's yours!</p>
     </section>
 
-    <section v-if="screen === 'connecting' || screen === 'waiting'" class="paper-panel">
-      <h2>{{ screen === "connecting" ? "Connecting…" : "Get ready!" }}</h2>
-      <p>Look at the big screen</p>
+    <section v-if="screen === 'connecting' || screen === 'waiting'" class="panel panel--parchment">
+      <h2 class="panel__title text-heading">{{ screen === "connecting" ? "Connecting…" : "Get ready!" }}</h2>
+      <p class="text-body">Look at the big screen</p>
     </section>
 
-    <section v-if="screen === 'error'" class="paper-panel">
-      <h2>Oops</h2>
-      <p>{{ statusText }}</p>
+    <section v-if="screen === 'error'" class="panel panel--parchment">
+      <h2 class="panel__title text-heading">Oops</h2>
+      <p class="text-body">{{ statusText }}</p>
     </section>
 
     <StatusIndicator :connected="connected" :status-text="statusText" />
@@ -100,7 +100,6 @@ const {
 }
 .game:has(.customization) {
   justify-content: flex-start;
-  overflow-y: auto;
 }
 .game:has(.customization) :deep(.status-indicator) {
   position: static;

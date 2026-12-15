@@ -29,15 +29,15 @@ const headerText = computed(() => {
 
 <template>
   <section class="vote-list">
-    <p class="timer" aria-live="polite">{{ props.secondsLeft }}</p>
-    <p class="header">{{ headerText }}</p>
+    <p class="timer text-heading" :class="{ 'timer--low': props.secondsLeft <= 5 }" aria-live="polite">{{ props.secondsLeft }}</p>
+    <p class="header text-body">{{ headerText }}</p>
 
     <div class="options">
       <button
           v-for="(option, slot) in props.options"
           :key="slot"
           type="button"
-          :class="[isDrawingVote ? 'drawing-option' : 'number-option', { picked: slot === props.picked }]"
+          :class="['option', isDrawingVote ? 'drawing-option' : 'number-option', { 'option--selected': slot === props.picked }]"
           :style="isDrawingVote ? null : { '--slot-color': SLOT_COLORS[slot % SLOT_COLORS.length] }"
           :aria-label="isDrawingVote ? null : `${slot + 1}: ${option}`"
           :disabled="slot === props.ownSlot"
@@ -62,14 +62,7 @@ const headerText = computed(() => {
 }
 
 .header {
-  font-size: 1.2rem;
   text-align: center;
-}
-
-.timer {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-  font-size: 1.5rem;
 }
 
 .options {
@@ -89,19 +82,11 @@ const headerText = computed(() => {
   gap: 6px;
   padding: 8px;
   font: 0.9rem "InkFree";
-  color: #3b2113;
-  background: url("../assets/img/old-paper.jpg") center/cover;
+  color: var(--color-text-ink);
+  background: var(--sprite-paper) center/cover;
   border: 6px solid transparent;
-  border-image: url("../assets/img/border.png") 50 round;
+  border-image: var(--sprite-frame) 50 round;
   border-radius: 10px;
-  cursor: pointer;
-  transition: all 0.2s ease-in-out;
-}
-
-.number-option:disabled,
-.drawing-option:disabled {
-  filter: grayscale(0.6) brightness(0.8);
-  cursor: default;
 }
 
 /* A square card with only the number; the text is on the host's screen.
@@ -112,7 +97,7 @@ const headerText = computed(() => {
   color: white;
   /* A soft shadow instead of an outline, which looked blocky on big digits */
   text-shadow: 0 3px 4px rgba(0, 0, 0, 0.5);
-  background: var(--slot-color) url("../assets/img/old-paper.jpg") center/cover;
+  background: var(--slot-color) var(--sprite-paper) center/cover;
   background-blend-mode: multiply;
 }
 
@@ -126,12 +111,5 @@ const headerText = computed(() => {
 .drawing-option img {
   width: 100%;
   aspect-ratio: 1;
-}
-
-/* Your choice stays bright while the other options are greyed out */
-.picked,
-.picked:disabled {
-  filter: brightness(1.2);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.8), 0 0 12px #f5bd4f;
 }
 </style>
