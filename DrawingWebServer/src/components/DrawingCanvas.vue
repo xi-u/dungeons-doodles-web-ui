@@ -1,5 +1,5 @@
 <script setup>
-import {onMounted, ref, watch} from "vue";
+import {onBeforeUnmount, onMounted, ref, watch} from "vue";
 
 // This is the drawing canvas component. It allows the user to draw on a canvas using a brush or eraser tool.
 
@@ -16,7 +16,7 @@ const props = defineProps({
 });
 
 // Define the events that this component can emit to the parent component (DrawingView)
-const emit = defineEmits(["submit", "change", "history-change"]);
+const emit = defineEmits(["submit", "change", "history-change", "scale-change"]);
 
 // Define refs for the canvas element, its 2D rendering context, and a flag to track whether the user is currently drawing
 const canvasRef = ref(null);
@@ -25,6 +25,19 @@ const drawing = ref(false);
 const history = [];
 let historyIndex = -1;
 const maxHistoryLength = 50;
+let resizeObserver = null;
+
+function emitScale() {
+  const canvas = canvasRef.value;
+  if (!canvas) {
+    return;
+  }
+
+  const displayedWidth = canvas.getBoundingClientRect().width;
+  if (displayedWidth > 0) {
+    emit("scale-change", displayedWidth / canvas.width);
+  }
+}
 
 // Emit the current history state (canUndo and canRedo) to the parent component (DrawingView)
 function emitHistoryState() {
@@ -194,6 +207,14 @@ onMounted(() => {
   context.lineJoin = "round";
   resetCanvas();
   setCanvasStyle();
+
+  emitScale();
+  resizeObserver = new ResizeObserver(emitScale);
+  resizeObserver.observe(canvas);
+});
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect();
 });
 
 // Watch for changes in the tool and brush size props, and update the canvas style accordingly

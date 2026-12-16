@@ -1,4 +1,5 @@
 <script setup>
+import BrushSizeSlider from "./BrushSizeSlider.vue";
 
 // This is the brush toolbar component. It allows the user to select the drawing tool (brush or eraser),
 // adjust the brush size, and clear the canvas.
@@ -30,6 +31,14 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  showSizeSlider: {
+    type: Boolean,
+    default: true,
+  },
+  scale: {
+    type: Number,
+    default: 1,
+  },
 });
 
 // Define the events that this component can emit to the parent component (DrawingView)
@@ -45,11 +54,6 @@ const redoIcon = new URL("../assets/svg/redo.svg", import.meta.url).href;
 // Emit the tool-change event when the user selects a different drawing tool (brush or eraser)
 function onToolChange(value) {
   emit("tool-change", value);
-}
-
-// Emit the brush-size-change event when the user adjusts the brush size
-function onBrushSizeChange(event) {
-  emit("brush-size-change", Number(event.target.value));
 }
 </script>
 
@@ -77,17 +81,8 @@ function onBrushSizeChange(event) {
       :disabled="!props.canRedo"
       @click="emit('redo')"
     ><img :src="redoIcon" alt="" class="icon" /></button>
-    <div class="brush-size-control">
-      <p>Brush Size</p>
-      <input
-        id="brush-size"
-        :value="props.brushSize"
-        type="range"
-        min="2"
-        max="30"
-        step="1"
-        @input="onBrushSizeChange"/>
-    </div>
+    <BrushSizeSlider v-if="props.showSizeSlider" :brush-size="props.brushSize" :scale="props.scale"
+                      @brush-size-change="emit('brush-size-change', $event)"/>
     <button class="tool" id="clear" type="button" title="Clear Canvas" @click="emit('clear')">
       <img :src="binIcon" alt="Clear" class="icon" />
     </button>
@@ -144,67 +139,16 @@ function onBrushSizeChange(event) {
   filter: brightness(0.55);
 }
 
-.brush-size-control {
+:deep(.brush-size-control) {
   flex: 0 1 90px;
   min-width: 65px;
-  text-align: center;
-}
-
-.brush-size-control p {
-  margin: 0 0 4px;
-  font-size: 0.75rem;
-  white-space: nowrap;
+  width: auto;
 }
 
 .tool.active {
   box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.8),
   0 0 0 2px rgba(0, 0, 0, 0.5);
   filter: brightness(1.2);
-}
-
-#brush-size {
-  margin: 0;
-  width: 100%;
-  height: 8px;
-  appearance: none;
-  -webkit-appearance: none;
-  background: #3b2113;
-  border: 1px solid #8b5a2b;
-  border-radius: 10px;
-  outline: none;
-  cursor: pointer;
-}
-
-#brush-size::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #ffe18a, #e5a52e 60%, #a96316);
-  border: 2px solid #704015;
-  box-shadow: 0 2px 5px #0006;
-  cursor: grab;
-}
-
-#brush-size::-webkit-slider-thumb:active {
-  cursor: grabbing;
-  box-shadow: 0 0 8px #f5bd4f99;
-}
-
-#brush-size::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #ffe18a, #e5a52e 60%, #a96316);
-  border: 2px solid #704015;
-  box-shadow: 0 2px 5px #0006;
-  cursor: grab;
-}
-
-#brush-size:focus-visible {
-  outline: 2px solid #ffd66b;
-  outline-offset: 5px;
 }
 
 button:hover {

@@ -20,6 +20,7 @@ const emit = defineEmits(["submit"]);
 const drawingCanvasRef = ref(null);
 const canUndo = ref(false);
 const canRedo = ref(false);
+const canvasScale = ref(1);
 
 const { tool, brushSize, showClearDialog, updateTool, openClearDialog, closeClearDialog } = useDrawingTools();
 
@@ -73,6 +74,7 @@ function handleClearDialogConfirm() {
       :brush-size="brushSize"
       :can-undo="canUndo"
       :can-redo="canRedo"
+      :scale="canvasScale"
       @tool-change="handleToolChange"
       @clear="openClearDialog()"
       @brush-size-change="handleBrushSizeChange"
@@ -84,6 +86,7 @@ function handleClearDialogConfirm() {
       :tool="tool"
       :brush-size="brushSize"
       @history-change="handleHistoryChange"
+      @scale-change="canvasScale = $event"
       @submit="(png) => emit('submit', png)"/>
 
     <div class="buttons">
