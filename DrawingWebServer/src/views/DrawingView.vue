@@ -66,7 +66,7 @@ function handleClearDialogConfirm() {
 
 <template>
   <section class="drawing">
-    <p class="header">{{ headerText }}</p>
+    <p class="header text-heading">{{ headerText }}</p>
 
     <BrushToolbar
       :tool="tool"
@@ -87,7 +87,7 @@ function handleClearDialogConfirm() {
       @submit="(png) => emit('submit', png)"/>
 
     <div class="buttons">
-      <button class="button" id="send" type="button" @click="drawingCanvasRef?.submitDrawing()">SEND TO GAME</button>
+      <button class="btn btn--primary" id="send" type="button" @click="drawingCanvasRef?.submitDrawing()">SEND TO GAME</button>
     </div>
 
     <ClearCanvasDialog
@@ -111,42 +111,11 @@ function handleClearDialogConfirm() {
 }
 
 .header {
-  font-size: 1.5rem;
   text-align: center;
   margin-bottom: 26px;
 }
 
 .buttons {
-  display: flex;
-  gap: 10px;
   width: min(88vw, 360px);
-  flex-wrap: wrap;
-}
-
-button {
-  flex: 1;
-  border-radius: 8px;
-  border: none;
-  padding: 22px 12px;
-  font-size: 1.1rem;
-  font-family: "Playfair", serif;
-  color: white;
-  background-image: url("../assets/img/button-long.png");
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-color: transparent;
-  transition: all 0.2s ease-in-out;
-}
-
-#send {
-  width: 50%;
-  height: 110px;
-  font-size: 1.2rem;
-}
-
-button:hover {
-  cursor: pointer;
-  filter: brightness(1.5);
-  transform: scale(1.05);
 }
 </style>

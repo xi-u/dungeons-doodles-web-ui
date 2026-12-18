@@ -6,10 +6,7 @@
     box-sizing: border-box;
 }
 
-/* ========================================
-    FONTS
-======================================== */
-
+/* Fonts used by global styles and component styles */
 @font-face {
     font-family: "InkFree";
     src: url("../fonts/ink-free/Inkfree.ttf") format("truetype");
@@ -18,11 +15,45 @@
 @font-face {
     font-family: "Playfair";
     src: url("../fonts/playfair-display/PlayfairDisplay-Regular.ttf") format("truetype");
+    font-weight: 400;
+}
+
+@font-face {
+    font-family: "Playfair";
+    src: url("../fonts/playfair-display/PlayfairDisplay-SemiBold.ttf") format("truetype");
+    font-weight: 600;
 }
 
 @font-face {
     font-family: "Playfair SemiBoldItalic";
     src: url("../fonts/playfair-display/PlayfairDisplay-SemiBoldItalic.ttf") format("truetype");
+}
+
+:root {
+    --color-parchment: rgb(250, 237, 205);
+    --color-wood: rgb(92, 58, 18);
+    --color-gold: rgb(255, 200, 90);
+    --color-amber: rgb(242, 164, 68);
+    --color-text-light: rgb(255, 255, 255);
+    --color-text-ink: rgb(36, 24, 14);
+    --color-danger: rgb(217, 51, 38);
+
+    --font-playfair: "Playfair", serif;
+    --font-handwriting: "InkFree", cursive;
+    --font-size-heading: 1.7rem;
+    --font-size-body: 1.2rem;
+
+    --space-3: 24px;
+    --anim-fast: 0.15s;
+    --anim-normal: 0.25s;
+
+    --sprite-button: url("../img/button-long.png");
+    --sprite-paper: url("../img/old-paper.jpg");
+    --sprite-gradient: url("../img/gradient.png");
+    --sprite-frame: url("../img/border.png");
+
+    --shadow-panel: 0 10px 30px rgba(0, 0, 0, 0.35);
+    --text-outline: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
 }
 
 /* ========================================
@@ -44,7 +75,7 @@ body {
     height: 100%;
     overflow: hidden;
     overscroll-behavior: none;
-    font: 16px "InkFree";
+    font: 16px var(--font-handwriting);
 }
 
 body::before {
@@ -66,61 +97,168 @@ p {
     margin: 0;
 }
 
-/* ========================================
-    SHARED GAME UI
-======================================== */
-
-/* A paper card with the wooden border, like the clear-canvas dialog */
-.paper-panel {
-    width: min(88vw, 360px);
-    padding: 24px 20px;
-    text-align: center;
-    background: url("../img/old-paper.jpg") center/cover;
-    border: 10px solid transparent;
-    border-image: url("../img/border.png") 50 round;
-    border-radius: 16px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-}
-
-.gradient-panel {
-    width: min(88vw, 360px);
-    padding: 24px 20px;
-    text-align: center;
-    background: url("../img/gradient.png") center/cover;
-    border: 10px solid transparent;
-    border-image: url("../img/border.png") 50;
-    border-radius: 16px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-}
-
-.paper-panel h2 {
-    margin: 0 0 12px;
-    color: white;
-    font: 1.7rem "Playfair", serif;
-    text-shadow: -1px -1px 0 #000, 1px -1px 0 #000,
-    -1px 1px 0 #000, 1px 1px 0 #000;
-}
-
-/* The wooden button from the drawing page */
-.game-button {
+/* Shared buttons */
+.btn {
     width: 100%;
     min-height: 70px;
+    margin: 5px 0;
     padding: 18px 12px;
     border: none;
     border-radius: 8px;
-    font: 1.1rem "Playfair", serif;
-    color: white;
-    background: url("../img/button-long.png") center/contain no-repeat transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--sprite-button) center/contain no-repeat transparent;
+    font-family: var(--font-playfair);
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--color-text-light);
     cursor: pointer;
-    transition: all 0.2s ease-in-out;
+    transition: transform var(--anim-fast) ease-in-out, filter var(--anim-fast) ease-in-out,
+    opacity var(--anim-fast) ease-in-out;
 }
 
-.game-button:hover:not(:disabled) {
-    filter: brightness(1.5);
+.btn:hover:not(:disabled) {
     transform: scale(1.05);
+    filter: brightness(1.5);
 }
 
-.game-button:disabled {
+.btn:focus-visible {
+    outline: none;
+    filter: sepia(0.5) brightness(1.2);
+}
+
+.btn:active:not(:disabled) {
+    transform: scale(0.95);
+    filter: brightness(0.75);
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.btn--primary {
+    font-size: 1.2rem;
+}
+
+.btn--small {
+    min-height: 56px;
+    padding: 14px 18px;
+    font-size: 1rem;
+}
+
+.btn--danger {
+    filter: hue-rotate(-30deg) saturate(1.5) contrast(1.2);
+}
+
+.btn--danger:hover:not(:disabled) {
+    filter: hue-rotate(-30deg) saturate(1.5) contrast(1.2) brightness(1.5);
+}
+
+/* Shared text styles */
+.text-heading {
+    font-size: var(--font-size-heading);
+    font-family: var(--font-playfair);
+    font-weight: 600;
+}
+
+.text-body {
+    font-size: var(--font-size-body);
+    font-family: var(--font-playfair);
+    font-weight: 400;
+}
+
+/* Shared panels and modal backdrop */
+.panel {
+    width: min(88vw, 360px);
+    padding: var(--space-3) 20px;
+    text-align: center;
+    border: 10px solid transparent;
+    border-image: var(--sprite-frame) 50 round;
+    border-radius: 16px;
+    box-shadow: var(--shadow-panel);
+}
+
+.panel--parchment {
+    background: linear-gradient(180deg, rgb(92, 52, 18) 0%, rgb(48, 26, 10) 100%);
+}
+
+.panel--parchment .panel__title,
+.panel--parchment p {
+    background: linear-gradient(180deg, rgb(255, 252, 235) 0%, rgb(255, 225, 140) 50%, rgb(224, 172, 70) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    text-shadow: none;
+    font-weight: 600;
+}
+
+.panel--gradient {
+    background: var(--sprite-gradient) center/cover;
+}
+
+.panel__title {
+    margin: 0 0 12px;
+    color: var(--color-text-light);
+    text-shadow: var(--text-outline);
+}
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 20;
+}
+
+/* Vote options */
+.option {
+    cursor: pointer;
+    transition: transform var(--anim-fast) ease-in-out, filter var(--anim-fast) ease-in-out,
+    box-shadow var(--anim-fast) ease-in-out;
+}
+
+.option:hover:not(:disabled) {
+    box-shadow: 0 0 0 2px var(--color-amber);
+}
+
+.option:disabled {
     filter: grayscale(0.6) brightness(0.8);
     cursor: default;
+}
+
+.option--selected,
+.option--selected:disabled {
+    transform: scale(1.05);
+    filter: brightness(1.2);
+    box-shadow: 0 0 0 3px var(--color-gold), 0 0 12px var(--color-amber);
+}
+
+.timer {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    transition: color var(--anim-normal) ease-in-out;
+}
+
+.timer--low {
+    color: var(--color-danger);
+}
+
+.input {
+    width: 100%;
+    padding: 12px;
+    font: 1.3rem var(--font-handwriting);
+    color: var(--color-text-ink);
+    background: var(--color-parchment);
+    border: 2px solid var(--color-wood);
+    border-radius: 8px;
+}
+
+.input:focus-visible {
+    outline: none;
+    border-color: var(--color-gold);
 }

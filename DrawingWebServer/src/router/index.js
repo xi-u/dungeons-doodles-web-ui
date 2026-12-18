@@ -11,6 +11,13 @@ const routes = [
   },
 ];
 
+if (import.meta.env.DEV) {
+  routes.push({
+    path: "/dev/customization",
+    component: () => import("../views/CustomizationPreview.vue"),
+  });
+}
+
 // Create the router instance and pass the `routes` option
 const router = createRouter({
   history: createWebHistory(),

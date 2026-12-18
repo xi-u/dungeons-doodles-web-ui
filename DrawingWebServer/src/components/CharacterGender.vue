@@ -16,7 +16,7 @@ defineEmits(["update:modelValue", "update:pronouns"]);
     <div class="gender-options">
       <label v-for="option in options" :key="option.name">
         <input type="radio" name="gender" :value="option.name" :checked="modelValue === option.name"
-               required @change="$emit('update:modelValue', option.name)"/>
+               @change="$emit('update:modelValue', option.name)"/>
         {{ option.name }}
       </label>
     </div>
@@ -31,7 +31,7 @@ defineEmits(["update:modelValue", "update:pronouns"]);
 fieldset {
   min-width: 0;
   border: 0;
-  margin: 0 0 22px;
+  margin: 0;
   padding: 0;
 }
 
