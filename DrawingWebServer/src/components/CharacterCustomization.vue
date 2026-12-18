@@ -6,6 +6,7 @@ import CharacterGender from "./CharacterGender.vue";
 import CharacterPortrait from "./CharacterPortrait.vue";
 import CharacterProfile from "./CharacterProfile.vue";
 import CharacterStatsDialog from "./CharacterStatsDialog.vue";
+import SaveCharacterDialog from "./SaveCharacterDialog.vue";
 import {characterStats} from "./customizationStats";
 import {exportPortraitWithPaper} from "./portraitExport";
 
@@ -30,6 +31,7 @@ const portraitError = ref("");
 const portraitComponent = ref(null);
 const showStatsInfo = ref(false);
 const showProfile = ref(false);
+const showSaveConfirm = ref(false);
 const step = ref(0);
 
 const steps = computed(() => [
@@ -50,9 +52,14 @@ function goTo(index) {
 }
 
 function submitForm() {
-  if (missing.value.length === 0) {
-    portraitComponent.value?.submitDrawing();
+  if (missing.value.length === 0 && !props.sending && !preparingPortrait.value && props.connected) {
+    showSaveConfirm.value = true;
   }
+}
+
+function confirmSave() {
+  showSaveConfirm.value = false;
+  portraitComponent.value?.submitDrawing();
 }
 
 const selectedClass = computed(() => props.catalog.classes.find(option => option.name === className.value));
@@ -112,6 +119,10 @@ async function submitPortrait(png) {
 
       <div class="step-footer">
         <button class="btn btn--small" type="button" :disabled="step === 0" @click="goTo(step - 1)">Back</button>
+        <button class="btn btn--primary btn--small save-button" type="submit"
+                :disabled="sending || preparingPortrait || !connected || missing.length > 0">
+          {{ sending || preparingPortrait ? "SAVING..." : "SAVE" }}
+        </button>
         <button class="btn btn--small" type="button" :disabled="step === steps.length - 1"
                 @click="goTo(step + 1)">Next</button>
       </div>
@@ -134,12 +145,9 @@ async function submitPortrait(png) {
         <span class="dock-chevron" aria-hidden="true">{{ showProfile ? "▼" : "▲" }}</span>
       </button>
       <p v-if="portraitError" class="save-error" role="alert">{{ portraitError }}</p>
-      <button class="btn btn--primary save-button" type="submit"
-              :disabled="sending || preparingPortrait || !connected || missing.length > 0">
-        {{ sending || preparingPortrait ? "SAVING..." : "SAVE AND READY" }}
-      </button>
     </div>
     <CharacterStatsDialog v-if="showStatsInfo" :stats="stats" @close="showStatsInfo = false"/>
+    <SaveCharacterDialog v-if="showSaveConfirm" @confirm="confirmSave" @cancel="showSaveConfirm = false"/>
   </form>
 </template>
 
@@ -206,7 +214,7 @@ async function submitPortrait(png) {
 
 .step-footer {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
   flex: none;
 }
@@ -214,6 +222,10 @@ async function submitPortrait(png) {
 .step-footer .btn {
   margin: 0;
   padding: 10px 6px;
+  min-height: 52px;
+}
+
+.step-footer .save-button {
   min-height: 52px;
 }
 
@@ -309,12 +321,6 @@ async function submitPortrait(png) {
 
 .dock-chevron {
   color: #ffe18c;
-}
-
-.save-button {
-  margin: 6px 0 0;
-  min-height: 56px;
-  padding: 10px 12px;
 }
 
 .save-error {

@@ -1,6 +1,7 @@
 <script setup>
 import {ref} from "vue";
 import BrushToolbar from "./BrushToolbar.vue";
+import BrushSizeSlider from "./BrushSizeSlider.vue";
 import ClearCanvasDialog from "./ClearCanvasDialog.vue";
 import DrawingCanvas from "./DrawingCanvas.vue";
 import {useDrawingTools} from "../composables/useDrawingTools";
@@ -12,6 +13,7 @@ defineEmits(["change", "submit"]);
 const canvas = ref(null);
 const canUndo = ref(false);
 const canRedo = ref(false);
+const canvasScale = ref(1);
 const {tool, brushSize, showClearDialog, updateTool, openClearDialog, closeClearDialog} = useDrawingTools();
 
 // Submit the drawing by calling the submitDrawing method on the DrawingCanvas component
@@ -32,11 +34,12 @@ defineExpose({submitDrawing});
   <section class="portrait-section">
     <h2>Draw your portrait</h2>
     <BrushToolbar :tool="tool" :brush-size="brushSize" :can-undo="canUndo" :can-redo="canRedo"
-                  @tool-change="updateTool" @brush-size-change="brushSize = $event" @clear="openClearDialog"
-                  @undo="canvas?.undo()" @redo="canvas?.redo()"/>
+                  :show-size-slider="false" @tool-change="updateTool" @brush-size-change="brushSize = $event"
+                  @clear="openClearDialog" @undo="canvas?.undo()" @redo="canvas?.redo()"/>
     <DrawingCanvas class="drawing-canvas" ref="canvas" :tool="tool" :brush-size="brushSize"
                    @change="$emit('change', $event)" @submit="$emit('submit', $event)"
-                   @history-change="handleHistoryChange"/>
+                   @history-change="handleHistoryChange" @scale-change="canvasScale = $event"/>
+    <BrushSizeSlider :brush-size="brushSize" :scale="canvasScale" @brush-size-change="brushSize = $event"/>
     <ClearCanvasDialog v-if="showClearDialog" @confirm="canvas?.resetCanvas(); closeClearDialog()"
                        @cancel="closeClearDialog"/>
   </section>

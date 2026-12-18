@@ -101,6 +101,10 @@ const headerText = computed(() => {
   background-blend-mode: multiply;
 }
 
+.number-option:disabled {
+  filter: grayscale(1) brightness(0.8);
+}
+
 /* Centres the digit itself, not the font's line box: that has more room above a digit than below */
 .number-option span {
   line-height: 1;

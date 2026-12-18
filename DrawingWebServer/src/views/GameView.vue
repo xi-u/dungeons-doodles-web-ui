@@ -109,5 +109,12 @@ const {
   width: 100%;
   max-width: 240px;
   aspect-ratio: 1;
+  background: var(--sprite-paper) center/cover no-repeat;
+  border: 4px solid;
+  border-left-color: var(--color-gold);
+  border-right-color: var(--color-wood);
+  border-top-color: var(--color-gold);
+  border-bottom-color: var(--color-wood);
+  border-radius: 6px;
 }
 </style>
