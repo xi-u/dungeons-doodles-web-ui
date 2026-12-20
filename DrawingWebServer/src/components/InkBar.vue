@@ -1,11 +1,11 @@
 <script setup>
 import { useInkMeter } from "../composables/useInkMeter";
 
-const { inkCurrent, inkMax, inkPercent } = useInkMeter();
+const { inkCurrent, inkMax, inkPercent, characterCreated } = useInkMeter();
 </script>
 
 <template>
-  <aside class="ink-hud" aria-label="Ink meter" role="group">
+  <aside v-if="characterCreated" class="ink-hud" aria-label="Ink meter" role="group">
     <div class="ink-header">
       <span class="ink-label">Ink</span>
       <span class="ink-value" aria-live="polite">
