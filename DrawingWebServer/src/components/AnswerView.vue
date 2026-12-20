@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, watch } from "vue";
+import InkBar from "./InkBar.vue";
 
 // The typing screen. Like DrawingView it doesn't talk to the server: it hands the answer up to GameView.
 // The server and the host check the length again; maxlength only helps the player
@@ -30,6 +31,7 @@ watch(() => props.secondsLeft, seconds => {
 </script>
 
 <template>
+  <InkBar />
   <form class="panel panel--parchment" @submit.prevent="submit">
     <h2 class="panel__title text-heading"><label for="answer">{{ headerText }}</label></h2>
     <p class="text-body">Look at the big screen and type your idea</p>

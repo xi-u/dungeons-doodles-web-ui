@@ -1,5 +1,6 @@
 <script setup>
 import {onMounted, ref, watch} from "vue";
+import {useInkMeter} from "../composables/useInkMeter";
 
 // This is the drawing canvas component. It allows the user to draw on a canvas using a brush or eraser tool.
 
@@ -17,6 +18,7 @@ const props = defineProps({
 
 // Define the events that this component can emit to the parent component (DrawingView)
 const emit = defineEmits(["submit", "change", "history-change"]);
+const {inkCurrent, spendInk} = useInkMeter();
 
 // Define refs for the canvas element, its 2D rendering context, and a flag to track whether the user is currently drawing
 const canvasRef = ref(null);
@@ -25,6 +27,7 @@ const drawing = ref(false);
 const history = [];
 let historyIndex = -1;
 const maxHistoryLength = 50;
+let lastPoint = null;
 
 // Emit the current history state (canUndo and canRedo) to the parent component (DrawingView)
 function emitHistoryState() {
@@ -135,17 +138,25 @@ function handlePointerDown(event) {
     return;
   }
 
+  if (props.tool !== "erase" && inkCurrent.value <= 0) {
+    return;
+  }
+
   drawing.value = true;
   if (typeof canvas.setPointerCapture === "function") {
     canvas.setPointerCapture(event.pointerId);
   }
 
   const point = getCanvasPoint(event);
+  lastPoint = point;
   setCanvasStyle();
   context.beginPath();
   context.moveTo(point.x, point.y);
   context.lineTo(point.x + 0.01, point.y + 0.01);
   context.stroke();
+  if (props.tool !== "erase") {
+    spendInk(0.5);
+  }
 }
 
 // Handle the pointer move event
@@ -159,15 +170,28 @@ function handlePointerMove(event) {
     return;
   }
 
+  if (props.tool !== "erase" && inkCurrent.value <= 0) {
+    drawing.value = false;
+    lastPoint = null;
+    return;
+  }
+
   const point = getCanvasPoint(event);
+  const dist = lastPoint ? Math.hypot(point.x - lastPoint.x, point.y - lastPoint.y) : 0;
+  lastPoint = point;
+
   context.lineTo(point.x, point.y);
   context.stroke();
+  if (props.tool !== "erase" && dist > 0) {
+    spendInk(dist * 0.08 * (Number(props.brushSize) / 6));
+  }
 }
 
 // Handle the pointer up event
 function handlePointerUp() {
   const didDraw = drawing.value;
   drawing.value = false;
+  lastPoint = null;
   if (didDraw && canvasRef.value) {
     saveHistorySnapshot();
     emit("change", canvasRef.value.toDataURL("image/png"));

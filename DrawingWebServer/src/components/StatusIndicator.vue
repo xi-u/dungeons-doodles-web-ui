@@ -1,4 +1,5 @@
 <script setup>
+import InkBar from "./InkBar.vue";
 
 // This is the status indicator component. It displays the current connection status (connected or disconnected) and a status message.
 
@@ -20,6 +21,7 @@ const disconnectedIcon = new URL("../assets/svg/disconnected.svg", import.meta.u
 </script>
 
 <template>
+  <InkBar />
   <p id="status" class="status-indicator">
     <span id="status-text">{{ props.statusText }}</span>
     <img

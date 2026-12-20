@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from "vue";
+import InkBar from "./InkBar.vue";
 
 // Voting: one button per slot. A drawing vote shows the drawings. A text vote shows a coloured, numbered tile per
 // option; the host's screen shows the option text with the same number and colour.
@@ -28,6 +29,7 @@ const headerText = computed(() => {
 </script>
 
 <template>
+  <InkBar />
   <section class="vote-list">
     <p class="timer text-heading" :class="{ 'timer--low': props.secondsLeft <= 5 }" aria-live="polite">{{ props.secondsLeft }}</p>
     <p class="header text-body">{{ headerText }}</p>

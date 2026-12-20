@@ -8,6 +8,7 @@ import CharacterProfile from "./CharacterProfile.vue";
 import CharacterStatsDialog from "./CharacterStatsDialog.vue";
 import {characterStats} from "./customizationStats";
 import {exportPortraitWithPaper} from "./portraitExport";
+import {useInkMeter} from "../composables/useInkMeter";
 
 // A component that allows the user to customize their character by selecting a class, race, gender,
 // and drawing a portrait. It also displays a preview of the character's profile.
@@ -20,6 +21,7 @@ const props = defineProps({
   playerName: {type: String, default: ""},
 });
 const emit = defineEmits(["submit"]);
+const {resetInk, markCharacterCreated} = useInkMeter();
 const className = ref("");
 const raceName = ref("");
 const gender = ref("");
@@ -72,6 +74,8 @@ async function submitPortrait(png) {
   portraitError.value = "";
   try {
     character.portrait = await exportPortraitWithPaper(png, paperUrl);
+    resetInk(100);
+    markCharacterCreated(true);
     emit("submit", character);
   } catch (error) {
     console.error("Could not prepare portrait:", error);
