@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 // Module-level state so InkBar, views, and drawing tools all share the exact same live meter.
 const inkCurrent = ref(100);
 const inkMax = ref(100);
+const characterCreated = ref(false);
 
 function clampInk(value, max = inkMax.value) {
     const safeMax = Math.max(1, Number(max) || 100);
@@ -33,10 +34,16 @@ export function useInkMeter() {
         inkCurrent.value = safeMax;
     }
 
+    function markCharacterCreated(value = true) {
+        characterCreated.value = Boolean(value);
+    }
+
     return {
         inkCurrent,
         inkMax,
         inkPercent,
+        characterCreated,
+        markCharacterCreated,
         setInk,
         spendInk,
         refundInk,
