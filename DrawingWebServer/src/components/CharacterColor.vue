@@ -12,7 +12,8 @@ const presets = ["#e63946", "#f4a261", "#e9c46a", "#2a9d8f", "#4cc9f0", "#4361ee
 
 <template>
   <div class="color-step">
-    <p class="color-hint">Pick your personal color. It is shown next to your name in the game.</p>
+    <p class="color-hint">Pick your personal color!</p>
+    <p class="color-hint-subtitle">Choose one of the presets or click the color picker to select a custom color.</p>
     <label class="color-picker" for="character-color">
       <input id="character-color" type="color" :value="modelValue"
              @input="$emit('update:modelValue', $event.target.value)"/>
@@ -24,11 +25,17 @@ const presets = ["#e63946", "#f4a261", "#e9c46a", "#2a9d8f", "#4cc9f0", "#4361ee
               :style="{ background: color }" :aria-label="`Use color ${color}`"
               @click="$emit('update:modelValue', color)"></button>
     </div>
-    <p class="color-preview" :style="{ color: modelValue }">{{ playerName || "Your name" }}</p>
   </div>
 </template>
 
 <style scoped>
+.color-hint-subtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #e2d6bc;
+  text-align: center;
+}
+
 .color-step {
   display: flex;
   flex-direction: column;
