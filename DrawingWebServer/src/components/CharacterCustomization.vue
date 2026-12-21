@@ -4,6 +4,7 @@ import CharacterClass from "./CharacterClass.vue";
 import CharacterRace from "./CharacterRace.vue";
 import CharacterGender from "./CharacterGender.vue";
 import CharacterPortrait from "./CharacterPortrait.vue";
+import CharacterColor from "./CharacterColor.vue";
 import CharacterProfile from "./CharacterProfile.vue";
 import CharacterStatsDialog from "./CharacterStatsDialog.vue";
 import SaveCharacterDialog from "./SaveCharacterDialog.vue";
@@ -25,6 +26,7 @@ const className = ref("");
 const raceName = ref("");
 const gender = ref("");
 const pronouns = ref("");
+const color = ref("#d5a448");
 const portrait = ref("");
 const preparingPortrait = ref(false);
 const portraitError = ref("");
@@ -38,6 +40,7 @@ const steps = computed(() => [
   {label: "Class", done: Boolean(className.value)},
   {label: "Race", done: Boolean(raceName.value)},
   {label: "Gender", done: Boolean(gender.value)},
+  {label: "Color", done: true},
   {label: "Portrait", done: Boolean(portrait.value)},
 ]);
 
@@ -73,7 +76,7 @@ async function submitPortrait(png) {
   }
   const character = {
     className: className.value, raceName: raceName.value, gender: gender.value,
-    pronouns: pronouns.value,
+    pronouns: pronouns.value, color: color.value,
   };
   preparingPortrait.value = true;
   portraitError.value = "";
@@ -113,6 +116,9 @@ async function submitPortrait(png) {
           <CharacterGender v-model="gender" v-model:pronouns="pronouns" :options="catalog.genders"/>
         </div>
         <div v-show="step === 3">
+          <CharacterColor v-model="color" :player-name="playerName"/>
+        </div>
+        <div v-show="step === 4">
           <CharacterPortrait ref="portraitComponent" @change="portrait = $event" @submit="submitPortrait"/>
         </div>
       </div>
@@ -233,15 +239,15 @@ async function submitPortrait(png) {
   display: grid;
   place-items: center;
   flex: none;
-  width: 38px;
-  height: 38px;
+  width: 20px;
+  height: 20px;
   padding: 0;
   border: 2px solid #d5a448;
   border-radius: 50%;
   color: #fff;
   background: #291507;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
-  font: bold 1.5rem "Playfair", serif;
+  font: bold 1.2rem "Playfair", serif;
   cursor: pointer;
 }
 
