@@ -74,7 +74,8 @@ async function submitPortrait(png) {
   portraitError.value = "";
   try {
     character.portrait = await exportPortraitWithPaper(png, paperUrl);
-    resetInk(100);
+    const vitality = stats.value.find(stat => stat.name === "Vitality")?.value ?? 100;
+    resetInk(vitality);
     markCharacterCreated(true);
     emit("submit", character);
   } catch (error) {
