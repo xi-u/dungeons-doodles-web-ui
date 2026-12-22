@@ -2,6 +2,7 @@
 import { useInkMeter } from "../composables/useInkMeter";
 
 const { inkCurrent, inkMax, inkPercent, characterCreated } = useInkMeter();
+const inkIconUrl = new URL("../assets/img/ink.png", import.meta.url).href;
 </script>
 
 <template>
@@ -19,18 +20,12 @@ const { inkCurrent, inkMax, inkPercent, characterCreated } = useInkMeter();
       />
 
       <div class="ink-content">
-        <svg
-          class="ink-nib"
-          viewBox="0 0 16 16"
-          width="13"
-          height="13"
+        <img
+          :src="inkIconUrl"
+          alt=""
           aria-hidden="true"
-        >
-          <path
-            d="M12.7 1.3a1 1 0 0 1 1.4 0l.6.6a1 1 0 0 1 0 1.4L7.4 10.6 5 11.4l.8-2.4 6.9-7.7ZM3 12.2l.8.8-2.3.9.6-2.4.9.7Z"
-            fill="currentColor"
-          />
-        </svg>
+          class="ink-icon"
+        />
         <span class="ink-value" aria-live="polite">
           {{ Math.round(inkCurrent) }}/{{ Math.round(inkMax) }}
         </span>
@@ -76,9 +71,12 @@ const { inkCurrent, inkMax, inkPercent, characterCreated } = useInkMeter();
   color: #f3ece0;
 }
 
-.ink-nib {
+.ink-icon {
   flex: none;
-  opacity: 0.9;
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+  opacity: 0.95;
 }
 
 .ink-value {
