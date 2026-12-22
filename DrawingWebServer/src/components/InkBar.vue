@@ -5,14 +5,7 @@ const { inkCurrent, inkMax, inkPercent, characterCreated } = useInkMeter();
 </script>
 
 <template>
-  <aside v-if="characterCreated" class="ink-hud" aria-label="Ink meter" role="group">
-    <div class="ink-header">
-      <span class="ink-label">Ink</span>
-      <span class="ink-value" aria-live="polite">
-        {{ Math.round(inkCurrent) }}/{{ Math.round(inkMax) }}
-      </span>
-    </div>
-
+  <div v-if="characterCreated" class="ink-bar" aria-label="Ink meter" role="group">
     <div
       class="ink-track"
       role="progressbar"
@@ -24,65 +17,78 @@ const { inkCurrent, inkMax, inkPercent, characterCreated } = useInkMeter();
         class="ink-fill"
         :style="{ width: `${Math.min(100, Math.max(0, inkPercent))}%` }"
       />
+
+      <div class="ink-content">
+        <svg
+          class="ink-nib"
+          viewBox="0 0 16 16"
+          width="13"
+          height="13"
+          aria-hidden="true"
+        >
+          <path
+            d="M12.7 1.3a1 1 0 0 1 1.4 0l.6.6a1 1 0 0 1 0 1.4L7.4 10.6 5 11.4l.8-2.4 6.9-7.7ZM3 12.2l.8.8-2.3.9.6-2.4.9.7Z"
+            fill="currentColor"
+          />
+        </svg>
+        <span class="ink-value" aria-live="polite">
+          {{ Math.round(inkCurrent) }}/{{ Math.round(inkMax) }}
+        </span>
+      </div>
     </div>
-  </aside>
+  </div>
 </template>
 
 <style scoped>
-.ink-hud {
+.ink-bar {
   position: fixed;
   top: 12px;
   left: 12px;
   z-index: 9999;
-  width: min(210px, calc(100vw - 96px));
-  padding: 6px 10px 8px;
-  border: 2px solid #d5a448;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #4b2b11 0%, #261407 100%);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
-  color: #e2d6bc;
-  font-family: "Playfair", serif;
+  width: min(230px, calc(100vw - 24px));
   pointer-events: none;
-}
-
-.ink-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 5px;
-  font-size: 0.85rem;
-  line-height: 1.1;
-}
-
-.ink-label {
-  color: #ffe18c;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.ink-value {
-  font-family: "InkFree", "Playfair", serif;
-  font-variant-numeric: tabular-nums;
-  color: #f3e8cf;
 }
 
 .ink-track {
   position: relative;
-  width: 100%;
-  height: 14px;
-  border: 1px solid #8f6524;
-  border-radius: 999px;
-  background: #140a04;
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75);
+  height: 22px;
+  background: #0d0b0a;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
   overflow: hidden;
 }
 
 .ink-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #171514;
+  transition: width 160ms ease-out;
+}
+
+.ink-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
   height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #1d3557 0%, #3a6ea5 55%, #6aa6d8 100%);
-  transition: width 180ms ease-out;
+  padding: 0 8px;
+  gap: 8px;
+  color: #f3ece0;
+}
+
+.ink-nib {
+  flex: none;
+  opacity: 0.9;
+}
+
+.ink-value {
+  flex: 1;
+  text-align: center;
+  font-family: "InkFree", "Playfair", serif;
+  font-size: 0.92rem;
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: 0.03em;
 }
 </style>
