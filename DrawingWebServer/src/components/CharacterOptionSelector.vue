@@ -123,8 +123,21 @@ legend {
   transform: scale(1.05);
 }
 
-.option:hover {
+.option:hover:not(:disabled) {
   transform: scale(1.05);
+  box-shadow: none;
+}
+
+.option-image {
+  transition: box-shadow 0.2s ease-in-out;
+}
+
+.option:hover:not(:disabled) .option-image {
+  box-shadow: 0 0 0 2px #f0b840;
+}
+
+.option.selected:not(:disabled) .option-image {
+  box-shadow: 0 0 0 3px #d5a448, 0 0 12px #f0b840;
 }
 
 .missing-icon {

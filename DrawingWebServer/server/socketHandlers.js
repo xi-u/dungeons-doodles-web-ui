@@ -213,6 +213,7 @@ export function registerSocketHandlers(io, sessionStore) {
                 !catalog.races.some(option => option.name === data?.raceName) ||
                 !catalog.genders.some(option => option.name === data?.gender) ||
                 typeof data?.pronouns !== "string" || data.pronouns.length > 40 ||
+                typeof data?.color !== "string" || !/^#[0-9a-fA-F]{6}$/.test(data.color) ||
                 typeof data?.portrait !== "string" || !/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(data.portrait) ||
                 data.portrait.length > 500000) {
                 return ack({ ok: false, error: "Please check your character choices and portrait." });
@@ -245,7 +246,7 @@ export function registerSocketHandlers(io, sessionStore) {
             pendingCustomizations.set(requestId, { session, player, timer });
             io.to(session.gameSocketId).emit("customization:received", {
                 requestId, playerId: socket.data.playerId, className: data.className,
-                raceName: data.raceName, gender: data.gender, pronouns: data.pronouns.trim(),
+                raceName: data.raceName, gender: data.gender, pronouns: data.pronouns.trim(), color: data.color.toLowerCase(),
                 pngBase64: data.portrait.slice("data:image/png;base64,".length)
             });
             ack({ ok: true });
